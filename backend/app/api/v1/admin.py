@@ -45,7 +45,7 @@ async def knowledge_base_stats(
 
     # Qdrant points
     try:
-        await vector_store.ensure_collection_exists(settings.openai_embedding_dimension)
+        await vector_store.ensure_collection_exists(settings.embedding_dimension)
         qdrant_points = await vector_store.count()
     except Exception:
         qdrant_points = 0

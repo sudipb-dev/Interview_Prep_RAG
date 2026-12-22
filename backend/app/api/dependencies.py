@@ -3,18 +3,39 @@ from __future__ import annotations
 
 from functools import lru_cache
 
+from app.core.config import get_settings
 from app.integrations.base import BaseLLMProvider, BaseVectorStore
-from app.integrations.openai_embedding import OpenAIEmbeddingProvider
-from app.integrations.openai_llm import OpenAILLMProvider
 from app.integrations.qdrant_client import QdrantVectorStore
 from app.services.rag.rag_orchestrator import RAGOrchestrator
 from app.services.retrieval.retrieval_engine import RetrievalEngine
 
 
+def _make_embedding_provider():
+    """Instantiate the configured embedding provider."""
+    settings = get_settings()
+    if settings.llm_provider == "openai":
+        from app.integrations.openai_embedding import OpenAIEmbeddingProvider
+        return OpenAIEmbeddingProvider()
+    else:
+        from app.integrations.ollama_embedding import OllamaEmbeddingProvider
+        return OllamaEmbeddingProvider()
+
+
+def _make_llm_provider():
+    """Instantiate the configured LLM provider."""
+    settings = get_settings()
+    if settings.llm_provider == "openai":
+        from app.integrations.openai_llm import OpenAILLMProvider
+        return OpenAILLMProvider()
+    else:
+        from app.integrations.ollama_llm import OllamaLLMProvider
+        return OllamaLLMProvider()
+
+
 @lru_cache(maxsize=1)
-def _get_embedding_provider() -> OpenAIEmbeddingProvider:
-    """Return a cached OpenAI embedding provider instance."""
-    return OpenAIEmbeddingProvider()
+def _get_embedding_provider():
+    """Return a cached embedding provider instance."""
+    return _make_embedding_provider()
 
 
 @lru_cache(maxsize=1)
@@ -24,9 +45,9 @@ def _get_vector_store_instance() -> QdrantVectorStore:
 
 
 @lru_cache(maxsize=1)
-def _get_llm_provider_instance() -> OpenAILLMProvider:
-    """Return a cached OpenAI LLM provider instance."""
-    return OpenAILLMProvider()
+def _get_llm_provider_instance():
+    """Return a cached LLM provider instance."""
+    return _make_llm_provider()
 
 
 @lru_cache(maxsize=1)

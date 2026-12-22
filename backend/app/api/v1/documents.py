@@ -31,9 +31,9 @@ router = APIRouter(prefix="/documents", tags=["Documents"])
 def _get_ingestion_pipeline(
     vector_store: BaseVectorStore = Depends(get_vector_store),
 ) -> IngestionPipeline:
-    from app.integrations.openai_embedding import OpenAIEmbeddingProvider
+    from app.api.dependencies import _get_embedding_provider
     return IngestionPipeline(
-        embedding_provider=OpenAIEmbeddingProvider(),
+        embedding_provider=_get_embedding_provider(),
         vector_store=vector_store,
     )
 
@@ -41,9 +41,9 @@ def _get_ingestion_pipeline(
 def _get_reprocessing_service(
     vector_store: BaseVectorStore = Depends(get_vector_store),
 ) -> ReprocessingService:
-    from app.integrations.openai_embedding import OpenAIEmbeddingProvider
+    from app.api.dependencies import _get_embedding_provider
     return ReprocessingService(
-        embedding_provider=OpenAIEmbeddingProvider(),
+        embedding_provider=_get_embedding_provider(),
         vector_store=vector_store,
     )
 

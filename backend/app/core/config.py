@@ -17,11 +17,28 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    # OpenAI
+    # ---- LLM Provider selection ----
+    # Options: "ollama" | "openai"
+    llm_provider: str = "ollama"
+
+    # ---- Ollama (default — free, local) ----
+    ollama_base_url: str = "http://host.docker.internal:11434"
+    ollama_model: str = "qwen2.5"
+    ollama_embedding_model: str = "nomic-embed-text"
+    ollama_embedding_dimension: int = 768
+
+    # ---- OpenAI (optional — requires paid API key) ----
     openai_api_key: str = ""
     openai_model: str = "gpt-4o-mini"
     openai_embedding_model: str = "text-embedding-3-small"
     openai_embedding_dimension: int = 1536
+
+    # ---- Active embedding dimension (set automatically based on provider) ----
+    @property
+    def embedding_dimension(self) -> int:
+        if self.llm_provider == "openai":
+            return self.openai_embedding_dimension
+        return self.ollama_embedding_dimension
 
     # Database
     database_url: str = "postgresql+asyncpg://rag_user:rag_password@localhost:5432/rag_db"
@@ -49,7 +66,7 @@ class Settings(BaseSettings):
     history_turns: int = 4
 
     # CORS
-    cors_origins: List[str] = ["http://localhost:3000", "http://localhost:5173"]
+    cors_origins: List[str] = ["http://localhost:3001", "http://localhost:3000", "http://localhost:5173"]
 
     # LangSmith (optional)
     langsmith_api_key: str = ""

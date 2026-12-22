@@ -13,6 +13,9 @@ ALLOWED_EXTENSIONS: frozenset[str] = frozenset({
 })
 
 # Allowed MIME type prefixes / exact types
+# Note: python-magic may identify markdown/text files as various text/* types
+# (e.g. text/x-java for files containing Java code, text/x-python, etc.)
+# We allow all text/* and common application/* types for supported extensions.
 ALLOWED_MIME_TYPES: frozenset[str] = frozenset({
     "application/pdf",
     "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
@@ -23,6 +26,11 @@ ALLOWED_MIME_TYPES: frozenset[str] = frozenset({
     "text/markdown",
     "text/csv",
     "text/x-markdown",
+    "text/x-java",          # markdown files containing Java code
+    "text/x-python",        # markdown files containing Python code
+    "text/x-script.python",
+    "text/html",            # some markdown renderers
+    "text/rtf",
     "application/octet-stream",  # generic fallback for unknown types
     "application/zip",  # OOXML formats can appear as zip
 })
@@ -59,6 +67,14 @@ def validate_mime_type(content: bytes, filename: str) -> str:
     """
     mime_type = _detect_mime_type(content, filename)
     # Accept if any allowed MIME type matches as prefix or exact
+    # Accept any text/* MIME type (covers text/x-java, text/x-python, etc.)
+    # Also accept specifically allowed application/* types
+    if mime_type.startswith("text/") or any(
+        mime_type == allowed
+        for allowed in ALLOWED_MIME_TYPES
+        if allowed.startswith("application/")
+    ):
+        return mime_type
     if not any(
         mime_type.startswith(allowed) or mime_type == allowed
         for allowed in ALLOWED_MIME_TYPES

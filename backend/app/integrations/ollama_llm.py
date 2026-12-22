@@ -27,7 +27,7 @@ class OllamaLLMProvider(BaseLLMProvider):
         settings = get_settings()
         self._base_url = settings.ollama_base_url.rstrip("/")
         self._model = settings.ollama_model
-        self._timeout = 300.0  # seconds — local inference can be slow
+        self._timeout = 600.0  # seconds — local inference can be slow
 
     @property
     def model_name(self) -> str:
@@ -54,7 +54,7 @@ class OllamaLLMProvider(BaseLLMProvider):
                         "stream": False,
                         "options": {
                             "temperature": kwargs.get("temperature", 0.2),
-                            "num_predict": kwargs.get("max_tokens", 2048),
+                            "num_predict": kwargs.get("max_tokens", 1024),
                         },
                     },
                 )
@@ -81,8 +81,10 @@ class OllamaLLMProvider(BaseLLMProvider):
 
         except httpx.HTTPStatusError as e:
             raise LLMError(f"Ollama LLM error: {e.response.status_code} {e.response.text}") from e
+        except httpx.TimeoutException as e:
+            raise LLMError(f"Ollama LLM timed out after {self._timeout}s. Try reducing context or use a faster model.") from e
         except Exception as e:
-            raise LLMError(f"Ollama LLM failed: {e}") from e
+            raise LLMError(f"Ollama LLM failed ({type(e).__name__}): {e}") from e
 
     async def stream(
         self,
@@ -105,7 +107,7 @@ class OllamaLLMProvider(BaseLLMProvider):
                         "stream": True,
                         "options": {
                             "temperature": kwargs.get("temperature", 0.2),
-                            "num_predict": kwargs.get("max_tokens", 2048),
+                            "num_predict": kwargs.get("max_tokens", 1024),
                         },
                     },
                 ) as response:

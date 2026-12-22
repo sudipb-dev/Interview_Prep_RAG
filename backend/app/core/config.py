@@ -55,12 +55,12 @@ class Settings(BaseSettings):
     allowed_extensions: List[str] = ["pdf", "docx", "txt", "md", "pptx", "csv", "xlsx"]
 
     # Chunking
-    chunk_size: int = 1000
+    chunk_size: int = 512
     chunk_overlap: int = 150
 
     # Retrieval
     retrieval_top_k: int = 10
-    final_context_chunks: int = 6
+    final_context_chunks: int = 3
     min_relevance_score: float = 0.0
     reranking_enabled: bool = False
     history_turns: int = 4

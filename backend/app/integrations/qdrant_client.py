@@ -138,6 +138,9 @@ class QdrantVectorStore(BaseVectorStore):
                 for r in results
             ]
         except Exception as e:
+            err_str = str(e).lower()
+            if "not found" in err_str or "doesn't exist" in err_str or "404" in err_str:
+                return []
             raise RetrievalError(f"Qdrant search failed: {e}") from e
 
     async def keyword_search(
@@ -230,6 +233,15 @@ class QdrantVectorStore(BaseVectorStore):
             )
             return count_before
         except Exception as e:
+            # Gracefully handle collection-not-found (e.g. first run before any docs indexed)
+            err_str = str(e).lower()
+            if "not found" in err_str or "doesn't exist" in err_str or "404" in err_str:
+                logger.info(
+                    "Collection not found during delete — returning 0",
+                    document_id=document_id,
+                    collection=self._collection,
+                )
+                return 0
             raise RetrievalError(f"Failed to delete vectors for document {document_id}: {e}") from e
 
     async def health_check(self) -> bool:
@@ -251,6 +263,9 @@ class QdrantVectorStore(BaseVectorStore):
             )
             return result.count
         except Exception as e:
+            err_str = str(e).lower()
+            if "not found" in err_str or "doesn't exist" in err_str or "404" in err_str:
+                return 0
             raise RetrievalError(f"Qdrant count failed: {e}") from e
 
     def _build_filter(self, filters: dict[str, Any]) -> qmodels.Filter:

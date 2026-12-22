@@ -5,10 +5,7 @@ import hashlib
 import uuid
 from datetime import datetime
 
-try:
-    from langchain.text_splitter import RecursiveCharacterTextSplitter
-except ImportError:
-    from langchain_text_splitters import RecursiveCharacterTextSplitter
+from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 from app.integrations.base import Chunk, DocumentPage
 

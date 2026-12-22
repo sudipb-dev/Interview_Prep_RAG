@@ -115,17 +115,16 @@ class QdrantVectorStore(BaseVectorStore):
         top_k: int,
         filters: dict[str, Any] | None = None,
     ) -> list[SearchResult]:
-        """Dense cosine similarity search."""
+        """Dense cosine similarity search using query_points (qdrant-client 1.12+)."""
         try:
             qdrant_filter = self._build_filter(filters) if filters else None
 
-            results = await self._client.search(
+            response = await self._client.query_points(
                 collection_name=self._collection,
-                query_vector=vector,
+                query=vector,
                 limit=top_k,
                 query_filter=qdrant_filter,
                 with_payload=True,
-                score_threshold=None,
             )
 
             return [
@@ -135,7 +134,7 @@ class QdrantVectorStore(BaseVectorStore):
                     payload=r.payload or {},
                     retrieval_method="dense",
                 )
-                for r in results
+                for r in response.points
             ]
         except Exception as e:
             err_str = str(e).lower()

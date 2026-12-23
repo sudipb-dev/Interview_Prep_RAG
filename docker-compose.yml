@@ -72,6 +72,7 @@ services:
       OLLAMA_EMBEDDING_MODEL: nomic-embed-text
       OLLAMA_EMBEDDING_DIMENSION: "768"
       QDRANT_COLLECTION_NAME: interview_knowledge_ollama
+      MIN_RELEVANCE_SCORE: "0.5"
     volumes:
       - document_storage:/app/storage
     ports:
